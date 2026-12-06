@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECTS, PROFILE } from '../../data/profile';
+
+const leftProjects = [PROJECTS[0], PROJECTS[2]];
+const rightProjects = [PROJECTS[1], PROJECTS[3]];
+---
+
+<BaseLayout title="Projects // Hayakawa Kennji" namespace="projects">
+  <!-- Hero -->
+  <section class="js-silk-zone" style="padding:clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-strong); min-height:300px; display:flex; flex-direction:column; justify-content:space-between; gap:2rem;">
+    <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+    <div class="nightfall-grain" aria-hidden="true"></div>
+    <div class="nightfall-horizon" aria-hidden="true"></div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.5rem;">
+      <div>
+        <span class="mono-tag" style="color:var(--accent-ember);">Selected Systems // Curated Archive</span>
+        <h1 class="display-xl js-decrypt-title" data-immediate="true" style="margin:0.4rem 0 0;">
+          Project <span class="hero-word-italic">Matrix</span>
+        </h1>
+      </div>
+      <div style="max-width:420px;">
+        <p style="margin:0 0 1rem; color:var(--ink-muted); line-height:1.55;">
+          Four flagship systems engineered across JVM game infrastructure, Windows diagnostics, and community automation.
+        </p>
+        <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="brutal-btn" data-cursor="GITHUB">
+          GitHub / @{PROFILE.handle} ↗
+        </a>
+      </div>
+    </div>
+
+    <div class="lantern-coord-hud">
+      <span class="js-lantern-coords">CHUNK [0, 0] · BLOCK (0, 0) · LIGHT 15</span>
+      <span style="opacity:0.4;">|</span>
+      <span class="js-tps-readout is-live-tps">20.0 TPS · 1.2 MSPT</span>
+    </div>
+  </section>
+
+  <!-- Staggered 2-Column Split-Block + Beveled Chunk Matrix (4 Curated Projects) -->
+  <section class="split-blocks-section" id="split-projects">
+    <div class="split-blocks-grid">
+      <!-- Left Column: Top 3-strip bar + Project 01 + Bevel Matrix + Project 03 -->
+      <div class="split-col split-col--left">
+        <div class="split-top-stripes" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+
+        {leftProjects[0] && (
+          <a href={`/projects/${leftProjects[0].slug}`} class="split-project-card js-split-card" data-flip-card data-cursor="VIEW">
+            <h2 class="split-project-title" data-shared-title={leftProjects[0].slug}>
+              {leftProjects[0].title}
+            </h2>
+            <div>
+              <div class="split-project-bracket">
+                [ {leftProjects[0].index} // {leftProjects[0].motif} · {leftProjects[0].year} ]
+              </div>
+              <p class="split-project-desc">
+                {leftProjects[0].summary}
+              </p>
+              <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-tag" style="font-size:0.66rem; color:var(--ink-muted);">{leftProjects[0].stack.join(' · ')}</span>
+                <span class="mono-tag" style="color:var(--accent-ember);">OPEN CASE →</span>
+              </div>
+            </div>
+          </a>
+        )}
+
+        <div class="split-bevel-matrix split-bevel-matrix--warm js-bevel-matrix" aria-hidden="true">
+          {Array.from({ length: 60 }).map((_, i) => (
+            <div class="split-bevel-tile js-bevel-tile" data-row={Math.floor(i / 20)}></div>
+          ))}
+        </div>
+
+        <div class="split-spacer split-hide-mobile" aria-hidden="true"></div>
+
+        <div class="split-bevel-matrix split-hide-mobile js-bevel-matrix" aria-hidden="true">
+          {Array.from({ length: 60 }).map((_, i) => (
+            <div class="split-bevel-tile js-bevel-tile" data-row={Math.floor(i / 20)}></div>
+          ))}
+        </div>
+
+        {leftProjects[1] && (
+          <a href={`/projects/${leftProjects[1].slug}`} class="split-project-card js-split-card" data-flip-card data-cursor="VIEW">
+            <h2 class="split-project-title" data-shared-title={leftProjects[1].slug}>
+              {leftProjects[1].title}
+            </h2>
+            <div>
+              <div class="split-project-bracket">
+                [ {leftProjects[1].index} // {leftProjects[1].motif} · {leftProjects[1].year} ]
+              </div>
+              <p class="split-project-desc">
+                {leftProjects[1].summary}
+              </p>
+              <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-tag" style="font-size:0.66rem; color:var(--ink-muted);">{leftProjects[1].stack.join(' · ')}</span>
+                <span class="mono-tag" style="color:var(--accent-ember);">OPEN CASE →</span>
+              </div>
+            </div>
+          </a>
+        )}
+      </div>
+
+      <!-- Right Column: Continuous Rightward Capsule Marquee + 4-Row Interactive Bevel Matrix -->
+      <div class="split-col">
+        <div class="split-capsule-viewport" aria-hidden="true">
+          <div class="split-capsule-track js-capsule-track">
+            {Array.from({ length: 24 }).map(() => (
+              <div class="split-capsule"></div>
+            ))}
+          </div>
+        </div>
+
+        <div class="split-bevel-matrix js-bevel-matrix" aria-hidden="true">
+          {Array.from({ length: 80 }).map((_, i) => (
+            <div class="split-bevel-tile js-bevel-tile" data-row={Math.floor(i / 20)}></div>
+          ))}
+        </div>
+
+        <div class="split-spacer" aria-hidden="true"></div>
+
+        {rightProjects[0] && (
+          <a href={`/projects/${rightProjects[0].slug}`} class="split-project-card js-split-card" data-flip-card data-cursor="VIEW">
+            <h2 class="split-project-title" data-shared-title={rightProjects[0].slug}>
+              {rightProjects[0].title}
+            </h2>
+            <div>
+              <div class="split-project-bracket">
+                [ {rightProjects[0].index} // {rightProjects[0].motif} · {rightProjects[0].year} ]
+              </div>
+              <p class="split-project-desc">
+                {rightProjects[0].summary}
+              </p>
+              <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-tag" style="font-size:0.66rem; color:var(--ink-muted);">{rightProjects[0].stack.join(' · ')}</span>
+                <span class="mono-tag" style="color:var(--accent-ember);">OPEN CASE →</span>
+              </div>
+            </div>
+          </a>
+        )}
+
+        <div class="split-bevel-matrix split-bevel-matrix--warm js-bevel-matrix" aria-hidden="true">
+          {Array.from({ length: 60 }).map((_, i) => (
+            <div class="split-bevel-tile js-bevel-tile" data-row={Math.floor(i / 20)}></div>
+          ))}
+        </div>
+
+        {rightProjects[1] && (
+          <a href={`/projects/${rightProjects[1].slug}`} class="split-project-card js-split-card" data-flip-card data-cursor="VIEW">
+            <h2 class="split-project-title" data-shared-title={rightProjects[1].slug}>
+              {rightProjects[1].title}
+            </h2>
+            <div>
+              <div class="split-project-bracket">
+                [ {rightProjects[1].index} // {rightProjects[1].motif} · {rightProjects[1].year} ]
+              </div>
+              <p class="split-project-desc">
+                {rightProjects[1].summary}
+              </p>
+              <div style="margin-top:1.25rem; display:flex; justify-content:space-between; align-items:center;">
+                <span class="mono-tag" style="font-size:0.66rem; color:var(--ink-muted);">{rightProjects[1].stack.join(' · ')}</span>
+                <span class="mono-tag" style="color:var(--accent-ember);">OPEN CASE →</span>
+              </div>
+            </div>
+          </a>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

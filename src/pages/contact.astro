@@ -1,0 +1,113 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE, GITHUB_REPOS } from '../data/profile';
+---
+
+<BaseLayout title="Support & Contact // Hayakawa Kennji" namespace="contact">
+  <section class="js-silk-zone" style="padding:clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-strong); min-height:320px; display:flex; flex-direction:column; justify-content:space-between; gap:1.5rem;">
+    <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+    <div class="nightfall-grain" aria-hidden="true"></div>
+    <div class="nightfall-horizon" aria-hidden="true"></div>
+
+    <div>
+      <span class="mono-tag" style="color:var(--accent-ember);">Support &amp; Direct Line</span>
+      <h1 class="display-xl js-decrypt-title" data-immediate="true" style="margin:0.4rem 0 1rem;">
+        Support &amp; <span class="hero-word-italic">Contact</span>
+      </h1>
+      <p style="max-width:620px; color:var(--ink-muted); font-size:1.05rem; line-height:1.55; margin:0;">
+        Commission custom Nightfall Minecraft plugins, collaborate on JVM/system tooling, or support ongoing open-source work at Vastellic Interactive.
+      </p>
+    </div>
+
+    <div class="lantern-coord-hud">
+      <span class="js-lantern-coords">CHUNK [0, 0] · BLOCK (0, 0) · LIGHT 15</span>
+      <span style="opacity:0.4;">|</span>
+      <span class="js-tps-readout is-live-tps">20.0 TPS · 1.2 MSPT</span>
+    </div>
+  </section>
+
+  <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));">
+    <div style="padding:clamp(2rem, 4vw, 3.5rem); border-right:1px solid var(--border-grid); border-bottom:1px solid var(--border-grid); display:flex; flex-direction:column; gap:1.5rem;">
+      <div>
+        <span class="mono-tag" style="color:var(--accent-teal);">Live Channel · Open Source</span>
+        <h2 class="display-lg" style="font-size:2rem; margin:0.6rem 0 0.5rem;">Support the Work</h2>
+        <p style="margin:0; color:var(--ink-muted); font-size:0.95rem; line-height:1.55;">
+          Contributions help cover test infrastructure, Minecraft server hosting, and maintenance across all {GITHUB_REPOS.length} repositories.
+        </p>
+      </div>
+
+      <div style="display:grid; gap:1rem;">
+        <a
+          href={PROFILE.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="brutal-btn"
+          data-cursor="GITHUB"
+        >
+          Star &amp; Sponsor on GitHub ↗
+        </a>
+        <a
+          href={PROFILE.facebookUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="brutal-btn brutal-btn--ghost"
+          data-cursor="MESSAGE"
+        >
+          Direct Message via Facebook ↗
+        </a>
+        <button
+          type="button"
+          class="brutal-btn brutal-btn--ghost"
+          data-copy-email={PROFILE.email}
+          data-cursor="COPY"
+        >
+          Copy Email ({PROFILE.email})
+        </button>
+      </div>
+    </div>
+
+    <div style="padding:clamp(2rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-grid); background:var(--bg-surface);">
+      <span class="mono-tag" style="color:var(--accent-ember);">Direct Transmission</span>
+      <h2 class="display-lg" style="font-size:2rem; margin:0.6rem 0 1.25rem;">Send a Message</h2>
+
+      <form
+        onsubmit="event.preventDefault(); this.querySelector('button[type=submit]').textContent='Message Queued ✓';"
+        style="display:grid; gap:1rem;"
+      >
+        <label style="display:grid; gap:0.4rem;">
+          <span class="mono-tag" style="font-size:0.7rem; color:var(--ink-muted);">Your Name / Handle</span>
+          <input
+            type="text"
+            required
+            placeholder="e.g. Vastellic Partner"
+            style="padding:0.9rem 1rem; background:var(--bg-obsidian); border:1px solid var(--border-strong); color:var(--ink); font-family:var(--font-sans);"
+          />
+        </label>
+
+        <label style="display:grid; gap:0.4rem;">
+          <span class="mono-tag" style="font-size:0.7rem; color:var(--ink-muted);">Email or Discord</span>
+          <input
+            type="text"
+            required
+            placeholder="you@domain.com"
+            style="padding:0.9rem 1rem; background:var(--bg-obsidian); border:1px solid var(--border-strong); color:var(--ink); font-family:var(--font-sans);"
+          />
+        </label>
+
+        <label style="display:grid; gap:0.4rem;">
+          <span class="mono-tag" style="font-size:0.7rem; color:var(--ink-muted);">Project Brief</span>
+          <textarea
+            rows="4"
+            required
+            placeholder="Tell me what we are building..."
+            style="padding:0.9rem 1rem; background:var(--bg-obsidian); border:1px solid var(--border-strong); color:var(--ink); font-family:var(--font-sans); resize:vertical;"
+          ></textarea>
+        </label>
+
+        <button type="submit" class="brutal-btn" style="justify-content:center;" data-cursor="SEND">
+          Transmit Message →
+        </button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>

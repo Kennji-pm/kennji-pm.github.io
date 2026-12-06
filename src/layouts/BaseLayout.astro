@@ -1,0 +1,319 @@
+---
+import '../styles/global.css';
+import { PROFILE, GITHUB_REPOS } from '../data/profile';
+
+interface Props {
+  title?: string;
+  namespace?: string;
+}
+
+const {
+  title = 'Hayakawa Kennji // Vastellic Interactive',
+  namespace = 'home',
+} = Astro.props;
+
+const latestRepo = GITHUB_REPOS[0];
+const latestHours = latestRepo
+  ? Math.max(1, Math.floor((Date.now() - new Date(latestRepo.pushed_at).getTime()) / 3600000))
+  : 0;
+const latestCommitStr = latestHours < 24 ? `${latestHours}H` : `${Math.floor(latestHours / 24)}D`;
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Hayakawa Kennji (Kennji-pm) — NightfallCore, NightfallPaymentCenter, and 14+ open-source systems at Vastellic Interactive."
+    />
+    <title>{title}</title>
+    <script is:inline>
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+    </script>
+  </head>
+  <body>
+    <!-- WebGL Silk-Ribbon Canvas (visible only behind top .js-silk-zone) -->
+    <canvas id="silk-canvas" aria-hidden="true"></canvas>
+
+    <!-- Custom Cursor Pill -->
+    <div class="cursor-pill" id="cursor-pill" aria-hidden="true">VIEW</div>
+
+    <!-- Preloader Backdrop (covers page until real #site-header finishes loading & docks to top) -->
+    <div class="preloader-backdrop" id="preloader-backdrop" aria-hidden="true"></div>
+
+    <!-- Barba Chunk Load Veil (sits below topbar at top:62px, z:100) -->
+    <div class="chunkveil" id="chunkveil" aria-hidden="true">
+      <div class="chunkgrid" id="chunkgrid"></div>
+      <p class="chunklog" id="chunklog"></p>
+    </div>
+
+    <!-- Barba Ember Nightfall Veil (for Support/Contact route) -->
+    <div class="ember-veil" id="ember-veil" aria-hidden="true"></div>
+
+    <!-- Screen-reader route announcement -->
+    <div id="barba-a11y-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <!-- Full-Width Persistent Header (100% reference layout: 4 cells during load, spawns 5th MENU cell on dock) -->
+    <header class="site-header" id="site-header" data-loading="true">
+      <!-- Cell 1: Brand Emblem + Name (left) & Loading % / Live Clock (right) -->
+      <div class="header-cell header-brand-cell">
+        <a href="/" class="header-brand-group" data-cursor="INDEX">
+          <svg class="header-emblem" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" fill="currentColor" />
+            <rect x="10" y="6" width="6" height="6" fill="var(--accent-ember)" />
+            <rect x="2" y="14" width="6" height="6" fill="currentColor" />
+            <rect x="16" y="2" width="6" height="6" fill="currentColor" />
+            <rect x="16" y="14" width="6" height="6" fill="var(--accent-ember)" />
+          </svg>
+          <div class="header-brand-stack">
+            <span class="header-brand-title">HAYAKAWA</span>
+            <span class="header-brand-title">KENNJI</span>
+          </div>
+        </a>
+
+        <div class="header-clock" title="Drag timeline to preview Nightfall sky by Hanoi hour">
+          <div class="header-load-readout" id="header-load-readout">
+            <span class="header-meta-label">LOADING</span>
+            <span class="header-meta-val" id="header-load-percent">00%</span>
+          </div>
+          <div class="header-live-clock" id="header-live-clock">
+            <div class="clock-scrub-row">
+              <span id="live-clock" style="font-weight:700;">--:--:--</span>
+              <button
+                type="button"
+                id="clock-mode-btn"
+                class="clock-mode-btn"
+                aria-label="Reset clock to live Hanoi time"
+              >
+                LIVE
+              </button>
+            </div>
+            <div
+              id="clock-scrub-track"
+              class="clock-scrub-track"
+              role="slider"
+              tabindex="0"
+              aria-label="Scrub Hanoi time of day"
+              aria-valuemin="0"
+              aria-valuemax="24"
+              aria-valuenow="21"
+            >
+              <div class="clock-scrub-fill"></div>
+              <div id="clock-scrub-thumb" class="clock-scrub-thumb" style="left:87.5%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cell 2: Solid Ember Progress Block during load -> 01 HOME with full scroll progress -->
+      <a href="/" class="header-cell header-nav-link header-progress-cell" data-nav-path="/" data-nav-slot="0" data-cursor="HOME">
+        <div class="header-load-fill" id="header-load-fill" aria-hidden="true"></div>
+        <div class="nav-progress-fill" id="home-scroll-progress" aria-hidden="true"></div>
+        <span class="nav-index">01</span>
+        <span class="nav-label">HOME</span>
+      </a>
+
+      <!-- Cell 3: 02 PROJECTS -->
+      <a href="/projects" class="header-cell header-nav-link" data-nav-path="/projects" data-cursor="WORK">
+        <span class="nav-index">02</span>
+        <span class="nav-label">PROJECTS</span>
+      </a>
+
+      <!-- Cell 4: 03 ABOUT -->
+      <a href="/about" class="header-cell header-nav-link" data-nav-path="/about" data-cursor="INFO">
+        <span class="nav-index">03</span>
+        <span class="nav-label">ABOUT</span>
+      </a>
+
+      <!-- Cell 5: Spawned on rightbar when docked to topbar (Exclusive SVG/CSS Open-Close Emblem) -->
+      <button
+        type="button"
+        class="header-cell header-menu-btn"
+        id="nav-menu-toggle"
+        aria-label="Toggle Fullscreen Navigation"
+        aria-expanded="false"
+        data-cursor="MENU"
+      >
+        <svg class="menu-emblem-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <rect class="mb mb-tl" x="4" y="4" width="6" height="6" />
+          <rect class="mb mb-tr" x="14" y="4" width="6" height="6" />
+          <rect class="mb mb-bl" x="4" y="14" width="6" height="6" />
+          <rect class="mb mb-br" x="14" y="14" width="6" height="6" />
+          <line class="mx mx-1" x1="5" y1="5" x2="19" y2="19" />
+          <line class="mx mx-2" x1="19" y1="5" x2="5" y2="19" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Full-Screen Directional Navigation Overlay (Desktop: R->L, Mobile: Top->Bottom) -->
+    <nav class="fullscreen-nav" id="fullscreen-nav" aria-hidden="true">
+      <div style="display:flex; flex-direction:column; gap:0.5rem;">
+        <div class="mono-tag" style="color:var(--accent-amber); margin-bottom:0.75rem;">
+          Navigation // Select Route
+        </div>
+        <a href="/" class="fs-nav-link" data-fs-link>
+          <span class="display-lg" style="font-size:clamp(1.75rem, 4vw, 3.4rem);">Home</span>
+          <span class="mono-tag">01 // Overview</span>
+        </a>
+        <a href="/projects" class="fs-nav-link" data-fs-link>
+          <span class="display-lg" style="font-size:clamp(1.75rem, 4vw, 3.4rem);">Projects &amp; Repos</span>
+          <span class="mono-tag">02 // 14 Repositories</span>
+        </a>
+        <a href="/about" class="fs-nav-link" data-fs-link>
+          <span class="display-lg" style="font-size:clamp(1.75rem, 4vw, 3.4rem);">About &amp; Skills</span>
+          <span class="mono-tag">03 // Vastellic Lab</span>
+        </a>
+        <a href="/contact" class="fs-nav-link" data-fs-link>
+          <span class="display-lg" style="font-size:clamp(1.75rem, 4vw, 3.4rem);">Support &amp; Contact</span>
+          <span class="mono-tag">04 // Direct Line</span>
+        </a>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; border-top:1px solid var(--border-grid); padding-top:1.25rem;">
+        <div class="mono-tag" style="color:var(--ink-muted);">
+          @{PROFILE.handle} · {PROFILE.location}
+        </div>
+        <div style="display:flex; gap:1.25rem;" class="mono-tag">
+          <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" style="color:var(--accent-ember);">GitHub ↗</a>
+          <a href={PROFILE.facebookUrl} target="_blank" rel="noopener noreferrer" style="color:var(--ink);">Facebook ↗</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Barba Wrapper -->
+    <div data-barba="wrapper" class="barba-wrapper">
+      <main data-barba="container" data-barba-namespace={namespace} class="barba-container">
+        <slot />
+      </main>
+
+      <!-- Ember Line Finale Footer (Clip-path curtain reveal, persists across Barba) -->
+      <footer class="reveal-footer finale" id="ember-finale" aria-label="Footer command line and contact">
+        <div class="finale__inner" id="finale-inner">
+          <div class="finale__shade" id="finale-shade" aria-hidden="true"></div>
+          <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+          <div class="nightfall-grain" aria-hidden="true"></div>
+
+          <div class="finale-inner">
+          <!-- Top Live Telemetry Bar -->
+          <div class="finale-live-bar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem 1rem;">
+              <span class="js-tps-readout is-live-tps">20.0 TPS · 1.2 MSPT</span>
+              <span style="opacity:0.35;">·</span>
+              <span id="finale-clock">--:--:-- GMT+7</span>
+              <span style="opacity:0.35;">·</span>
+              <button
+                type="button"
+                class="finale-dawn-btn"
+                id="finale-dawn-btn"
+                data-cursor="DAWN"
+                title="Tua cả trang sang buổi sáng (ước lượng bình minh 06:00 GMT+7)"
+              >
+                DAWN IN --:--:-- (EST.)
+              </button>
+            </div>
+            <div>
+              {GITHUB_REPOS.length} REPOS · COMMIT {latestCommitStr}
+            </div>
+          </div>
+
+          <!-- Center Giant Single-Line Command Combobox -->
+          <div class="finale-center">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.75rem;">
+              <div>
+                <div class="mono-tag" style="color:var(--accent-ember); font-size:0.66rem; margin-bottom:0.35rem;">
+                  END OF CHUNK // DIRECT LINE
+                </div>
+                <div style="font-family:var(--font-serif); font-style:italic; font-size:clamp(1.35rem, 2.6vw, 2.2rem); color:var(--ink-muted); line-height:1.1;">
+                  Let&apos;s build something that holds up at 20 TPS.
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <span class="mono-tag js-finale-coords" style="font-size:0.66rem; color:var(--ink-muted); display:block;">
+                  X 0 · Z 0 · CHUNK 0,0
+                </span>
+                <span class="finale-bellows-hint">
+                  Hold anywhere to stoke embers · Type / for commands
+                </span>
+              </div>
+            </div>
+
+            <form class="finale-command-form" id="finale-cmd-form" novalidate>
+              <label for="finale-cmd-input" class="finale-cmd-prefix" id="finale-cmd-prefix">/msg kennji</label>
+              <input
+                id="finale-cmd-input"
+                class="finale-cmd-input"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="finale-cmd-list"
+                aria-activedescendant=""
+                aria-label="Command or message to Hayakawa Kennji"
+                placeholder="tôi cần một plugin cho..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </form>
+
+            <ul id="finale-cmd-list" class="finale-cmd-suggestions" role="listbox" aria-label="Command suggestions" hidden>
+              <li id="cmd-opt-msg" class="finale-cmd-option is-selected" role="option" aria-selected="true" data-cmd="/msg kennji ">
+                <span>/msg kennji</span>
+                <span class="finale-cmd-hint">Send email</span>
+              </li>
+              <li id="cmd-opt-projects" class="finale-cmd-option" role="option" aria-selected="false" data-cmd="/projects">
+                <span>/projects</span>
+                <span class="finale-cmd-hint">Archive</span>
+              </li>
+              <li id="cmd-opt-github" class="finale-cmd-option" role="option" aria-selected="false" data-cmd="/github">
+                <span>/github</span>
+                <span class="finale-cmd-hint">GitHub ↗</span>
+              </li>
+              <li id="cmd-opt-support" class="finale-cmd-option" role="option" aria-selected="false" data-cmd="/support">
+                <span>/support</span>
+                <span class="finale-cmd-hint">Contact</span>
+              </li>
+              <li id="cmd-opt-copy" class="finale-cmd-option" role="option" aria-selected="false" data-cmd="/copy email">
+                <span>/copy email</span>
+                <span class="finale-cmd-hint">{PROFILE.email}</span>
+              </li>
+            </ul>
+
+            <div class="finale-server-reply" id="finale-server-reply" aria-live="polite"></div>
+          </div>
+
+          <!-- Bottom Real HTML Links + RESPAWN -->
+          <div class="finale-bottom-bar">
+            <div class="finale-bottom-links">
+              <a href={PROFILE.githubUrl} target="_blank" rel="noopener noreferrer" class="finale-link" data-cursor="GITHUB">
+                GITHUB ↗
+              </a>
+              <a href="/projects" class="finale-link" data-cursor="WORK">
+                PROJECTS
+              </a>
+              <a href="/contact" class="finale-link" data-cursor="SUPPORT">
+                SUPPORT
+              </a>
+              <button type="button" class="finale-link" data-copy-email={PROFILE.email} data-cursor="COPY">
+                COPY EMAIL ({PROFILE.email})
+              </button>
+            </div>
+
+            <button type="button" class="finale-respawn-btn" id="finale-respawn-btn" data-cursor="RESPAWN">
+              RESPAWN ↑
+            </button>
+          </div>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      import '../scripts/app.ts';
+    </script>
+  </body>
+</html>

@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROJECTS } from '../../data/profile';
+
+export function getStaticPaths() {
+  return PROJECTS.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={`${project.title} // Hayakawa Kennji`} namespace="project-detail">
+  <section class="js-silk-zone" style="padding:clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-strong);">
+    <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+    <div class="nightfall-grain" aria-hidden="true"></div>
+    <div class="nightfall-horizon" aria-hidden="true"></div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:2rem;">
+      <a href="/projects" class="mono-tag" style="color:var(--accent-ember);" data-cursor="BACK">
+        ← Back to Archive
+      </a>
+      <span class="mono-tag" style="color:var(--ink-muted);">
+        {project.index} // {project.year} // {project.role}
+      </span>
+    </div>
+
+    <div
+      data-project-hero-frame
+      style={`border:1px solid var(--border-strong); padding:clamp(2rem, 5vw, 4rem); background:linear-gradient(135deg, ${project.accent}1f, rgba(5,5,7,0.88) 75%); margin-bottom:2rem;`}
+    >
+      <div class="mono-tag" style={`color:${project.accent}; font-weight:700; margin-bottom:0.65rem;`}>
+        {project.motif} · {project.stack.join(' · ')}
+      </div>
+      <h1 class="display-xl" data-shared-title={project.slug} style="margin:0;">
+        {project.title}
+      </h1>
+      <p style="margin:1.25rem 0 0; max-width:680px; font-size:1.05rem; color:var(--ink-muted); line-height:1.55;">
+        {project.summary}
+      </p>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+      <div style="display:flex; flex-wrap:wrap; gap:1rem;">
+        <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" class="brutal-btn" data-cursor="GITHUB">
+          Inspect Source on GitHub ↗
+        </a>
+        <a href="/contact" class="brutal-btn brutal-btn--ghost" data-cursor="SUPPORT">
+          Discuss Similar Build
+        </a>
+      </div>
+      <div class="lantern-coord-hud">
+        <span class="js-lantern-coords">CHUNK [0, 0] · BLOCK (0, 0) · LIGHT 15</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Challenge & Architecture -->
+  <section style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); border-bottom:1px solid var(--border-strong);">
+    <div style="padding:clamp(2rem, 4vw, 3.5rem); border-right:1px solid var(--border-grid); border-bottom:1px solid var(--border-grid);">
+      <span class="mono-tag" style="color:var(--accent-ember);">The Challenge</span>
+      <h2 class="display-lg js-decrypt-title" style="font-size:1.85rem; margin:0.6rem 0 1rem;">Bottleneck &amp; Constraints</h2>
+      <p style="margin:0; color:var(--ink-muted); line-height:1.6;">{project.challenge}</p>
+    </div>
+
+    <div style="padding:clamp(2rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-grid);">
+      <span class="mono-tag" style="color:var(--accent-ember);">The Architecture</span>
+      <h2 class="display-lg js-decrypt-title" style="font-size:1.85rem; margin:0.6rem 0 1rem;">Systems Solution</h2>
+      <p style="margin:0; color:var(--ink-muted); line-height:1.6;">{project.architecture}</p>
+    </div>
+  </section>
+
+  <!-- Execution Log -->
+  <section style="padding:clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);">
+    <span class="mono-tag" style="color:var(--accent-ember);">Build Timeline</span>
+    <h2 class="display-lg js-decrypt-title" style="margin:0.4rem 0 2rem;">Execution Log</h2>
+
+    <div class="js-stagger-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
+      {project.timeline.map((item) => (
+        <div class="js-stagger-card" style="border:1px solid var(--border-grid); padding:1.4rem; background:var(--bg-surface);">
+          <div class="mono-tag" style={`color:${project.accent}; margin-bottom:0.5rem;`}>Step {item.step}</div>
+          <div style="font-family:var(--font-display); font-weight:800; font-size:1.15rem; margin-bottom:0.5rem;">
+            {item.title}
+          </div>
+          <p style="margin:0; font-size:0.88rem; color:var(--ink-muted); line-height:1.5;">{item.detail}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

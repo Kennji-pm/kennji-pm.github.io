@@ -1,0 +1,581 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawContributions from '../data/github-contributions.json';
+import {
+  PROFILE,
+  PROJECTS,
+  SKILLS,
+  GITHUB_REPOS,
+  LANG_COLORS,
+  JOURNEY_MILESTONES,
+} from '../data/profile';
+
+const featuredRepo = GITHUB_REPOS[0];
+const secondaryRepos = GITHUB_REPOS.slice(1, 6);
+
+function formatCommitDate(iso: string) {
+  return new Date(iso).toISOString().slice(0, 10);
+}
+
+function getLatestCommitLabel(iso: string) {
+  const diffMs = Math.max(0, Date.now() - new Date(iso).getTime());
+  const hours = Math.floor(diffMs / 3600000);
+  if (hours < 24) return `${Math.max(1, hours)}h trước`;
+  const days = Math.floor(hours / 24);
+  return `${days}d trước`;
+}
+
+const latestCommitLabel = featuredRepo ? getLatestCommitLabel(featuredRepo.pushed_at) : '2026';
+
+const gridStems = Array.from({ length: 40 }, (_, i) => {
+  const h = 24 + ((i * 37 + (i % 5) * 19) % 72);
+  const accent = (i * 11) % 7 === 0;
+  return { h, accent };
+});
+
+// Real 52-week (364 days) GitHub contribution matrix from github-contributions.json
+const totalStars = GITHUB_REPOS.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+const pushedByDate = new Map<string, string[]>();
+for (const r of GITHUB_REPOS) {
+  const key = new Date(r.pushed_at).toISOString().slice(0, 10);
+  const arr = pushedByDate.get(key) || [];
+  arr.push(r.name);
+  pushedByDate.set(key, arr);
+}
+
+interface ContributionEntry {
+  date: string;
+  count: number;
+  level: number;
+}
+
+const rawContribList = (rawContributions.contributions || []) as ContributionEntry[];
+const totalContributions = rawContributions.total?.lastYear ?? rawContribList.reduce((s, c) => s + c.count, 0);
+
+const contribDays = rawContribList.slice(-364).map((entry) => {
+  const repos = pushedByDate.get(entry.date);
+  const repoSuffix = repos && repos.length > 0 ? ` · ${repos.join(', ')}` : '';
+  const countText =
+    entry.count === 0
+      ? 'No contributions'
+      : entry.count === 1
+        ? '1 contribution'
+        : `${entry.count} contributions`;
+  return {
+    iso: entry.date,
+    level: entry.level,
+    label: `${entry.date} · ${countText}${repoSuffix}`,
+    repo: repos?.[0] || '',
+  };
+});
+---
+
+<BaseLayout title="Hayakawa Kennji // Vastellic Interactive" namespace="home">
+  <!-- 1. NIGHTFALL HERO (Lantern + 16x16 Chunk Grid + Silk Threading Text + Falling Embers + Low Horizon) -->
+  <section
+    class="js-hero-stage js-silk-zone"
+    style="min-height:calc(100vh - 62px); display:flex; flex-direction:column; justify-content:space-between; padding:clamp(1.5rem, 4vw, 3.5rem);"
+  >
+    <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+    <div class="nightfall-grain" aria-hidden="true"></div>
+    <div class="nightfall-horizon" aria-hidden="true"></div>
+
+    <!-- Top Identity, Discord Live Presence & Real Repo Telemetry -->
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem 1.25rem;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.85rem; padding:0.5rem 0.85rem; border:1px solid var(--border-grid); background:rgba(5,5,7,0.78);">
+          <img
+            src={PROFILE.avatarUrl}
+            alt={PROFILE.name}
+            width="36"
+            height="36"
+            style="border:1px solid var(--accent-ember); object-fit:cover;"
+          />
+          <div>
+            <div class="mono-tag" style="font-size:0.65rem; color:var(--accent-ember);">@{PROFILE.handle}</div>
+            <div style="font-size:0.84rem; font-weight:600;">{PROFILE.company}</div>
+          </div>
+        </div>
+
+        <div
+          id="hero-discord-presence"
+          class="discord-presence-pill"
+          aria-live="polite"
+          data-cursor="DISCORD"
+        >
+          <span class="discord-status-dot" id="hero-discord-dot" data-status="offline"></span>
+          <span class="discord-presence-text" id="hero-discord-text">DISCORD · SYNCING...</span>
+        </div>
+      </div>
+
+      <div class="mono-tag" style="color:var(--ink-muted); font-size:0.7rem;">
+        {GITHUB_REPOS.length} repos · commit cuối {latestCommitLabel} ({featuredRepo?.name})
+      </div>
+    </div>
+
+    <!-- Hero Title (Silk spine threads directly through Hayakawa Kennji) -->
+    <div style="margin:2rem 0; max-width:980px;">
+      <div class="mono-tag" style="color:var(--accent-ember); margin-bottom:0.85rem; font-size:0.72rem;">
+        Game Infrastructure · Minecraft Plugins &amp; JVM Systems
+      </div>
+      <h1 class="display-xl js-hero-title" aria-label="Hayakawa Kennji" style="margin:0 0 1.35rem;">
+        Hayakawa<br /><span class="hero-word-italic">Kennji</span>
+      </h1>
+      <p style="max-width:600px; margin:0; font-size:clamp(0.98rem, 1.3vw, 1.15rem); color:var(--ink-muted); line-height:1.6;">
+        {PROFILE.bio}
+      </p>
+    </div>
+
+    <!-- Hero Actions + F3 Tick-Lock Telemetry Corner -->
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.25rem;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.85rem;">
+        <a href="/projects" class="brutal-btn js-silk-target" data-cursor="LOCK">
+          Explore Projects →
+        </a>
+        <a
+          href={PROFILE.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="brutal-btn brutal-btn--ghost"
+          data-cursor="GITHUB"
+        >
+          GitHub / Kennji-pm ↗
+        </a>
+        <a href="/contact" class="mono-tag" style="padding:0.5rem 0.75rem; color:var(--ink-muted);" data-cursor="SUPPORT">
+          Support &amp; Contact →
+        </a>
+      </div>
+
+      <div class="lantern-coord-hud" aria-label="Live chunk coordinates and server tick rate">
+        <span class="js-lantern-coords">CHUNK [0, 0] · BLOCK (0, 0) · LIGHT 15</span>
+        <span style="opacity:0.4;">|</span>
+        <span class="js-tps-readout is-live-tps">20.0 TPS · 1.2 MSPT</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PHILOSOPHY (Piano-Inspired Nocturne Cadence Bridge + Editorial Split Grid) -->
+  <section class="philosophy-section">
+    <div class="hero-philosophy-bridge" id="hero-philosophy-bridge" aria-hidden="true">
+      <div class="bridge-horizon-glow" id="bridge-horizon-glow"></div>
+      <div class="nocturne-bridge" id="nocturne-bridge">
+        {gridStems.map((stem, idx) => (
+          <div
+            class={`nocturne-bar js-nocturne-bar ${stem.accent ? 'is-accent' : ''}`}
+            style={`--bar-h:${stem.h}%;`}
+            data-bar-idx={idx}
+          ></div>
+        ))}
+      </div>
+    </div>
+
+    <div class="philosophy-grid">
+      <aside class="philosophy-aside">
+        <div>
+          <span class="mono-tag" style="color:#ea580c; font-weight:700;">02 // Philosophy</span>
+          <h2 style="margin:0.4rem 0 0; font-family:var(--font-display); font-size:1.35rem; font-weight:800; line-height:1.15;">
+            Tick-Thread Discipline
+          </h2>
+        </div>
+
+        <p style="margin:0; font-size:0.86rem; color:#57534e; line-height:1.55;">
+          Every plugin, webhook ledger, and diagnostic tool is engineered to survive real concurrency without stalling the main loop.
+        </p>
+
+        <div class="philosophy-pillars">
+          <div class="philosophy-pillar">
+            <span>TICK SAFETY</span>
+            <strong style="color:var(--ink-dark);">20.0 TPS</strong>
+          </div>
+          <div class="philosophy-pillar">
+            <span>LEDGER MODEL</span>
+            <strong style="color:var(--ink-dark);">IDEMPOTENT</strong>
+          </div>
+          <div class="philosophy-pillar">
+            <span>TOOLCHAIN</span>
+            <strong style="color:var(--ink-dark);">ZERO-BLOAT</strong>
+          </div>
+        </div>
+      </aside>
+
+      <div class="philosophy-main">
+        <div
+          class="js-manifesto-scrub display-lg"
+          style="font-size:clamp(1.75rem, 3.65vw, 3.65rem); line-height:1.1; max-width:1080px;"
+        >
+          From NightfallPaymentCenter handling concurrent bank webhooks off the 20 TPS tick thread to PCHealthCheck diagnosing Windows hardware in one command — every system is built to hold up under real production load.
+        </div>
+
+        <div class="philosophy-sign">
+          <span>HAYAKAWA KENNJI · VASTELLIC INTERACTIVE</span>
+          <span>VIETNAM · SINCE 2020</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. FEATURED PROJECTS SWISS GRID -->
+  <section style="border-bottom:1px solid var(--border-strong); background:var(--bg-obsidian);">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); border-bottom:1px solid var(--border-grid);">
+      <div style="padding:2rem clamp(1.5rem, 4vw, 3.5rem); border-right:1px solid var(--border-grid);">
+        <span class="mono-tag" style="color:var(--accent-ember);">Selected Systems</span>
+        <h2 class="display-lg js-decrypt-title" style="margin:0.45rem 0 0;">Featured Projects</h2>
+      </div>
+      <div style="padding:2rem clamp(1.5rem, 4vw, 3.5rem); display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+        <p style="margin:0; max-width:440px; color:var(--ink-muted); font-size:0.95rem; line-height:1.55;">
+          Four core architectures across JVM game infrastructure, Windows diagnostics, and community automation.
+        </p>
+        <a href="/projects" class="brutal-btn" data-cursor="ALL">All Projects →</a>
+      </div>
+    </div>
+
+    <div class="js-stagger-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 310px), 1fr));">
+      {PROJECTS.map((project) => (
+        <a
+          href={`/projects/${project.slug}`}
+          data-flip-card
+          data-cursor="VIEW"
+          class="project-grid-card js-stagger-card"
+        >
+          <div style="display:flex; justify-content:space-between; align-items:center; z-index:2;">
+            <span class="mono-tag" style={`color:${project.accent};`}>{project.index} // {project.year}</span>
+            <span class="mono-tag" style="color:var(--ink-muted);">{project.motif}</span>
+          </div>
+
+          <div
+            class="clip-reveal"
+            style={`margin:1.2rem 0; height:150px; border:1px solid var(--border-strong); position:relative; overflow:hidden; background:linear-gradient(135deg, ${project.accent}1f, #050507 80%); display:flex; align-items:center; justify-content:center; padding:1rem;`}
+          >
+            <div class="clip-media" style="text-align:center; width:100%;">
+              <div class="mono-tag" style={`color:${project.accent}; font-size:0.68rem; margin-bottom:0.35rem;`}>
+                {project.stack.join(' · ')}
+              </div>
+              <div style="font-family:var(--font-mono); font-weight:700; font-size:clamp(0.78rem, 1vw, 0.96rem); line-height:1.25; overflow-wrap:anywhere;">
+                {project.repoName}
+              </div>
+            </div>
+          </div>
+
+          <div style="z-index:2;">
+            <h3
+              data-shared-title={project.slug}
+              style="margin:0 0 0.35rem; font-family:var(--font-display); font-size:1.3rem; font-weight:800; line-height:1.15;"
+            >
+              {project.title}
+            </h3>
+            <p style="margin:0; font-size:0.88rem; color:var(--ink-muted); line-height:1.45;">
+              {project.subtitle}
+            </p>
+          </div>
+
+          <div class="project-hover-info" style={`background:${project.accent};`}>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="mono-tag" style="color:var(--ink-dark);">{project.role}</span>
+              <span class="mono-tag" style="color:var(--ink-dark); font-weight:700;">{project.year}</span>
+            </div>
+            <div>
+              <div style="font-family:var(--font-display); font-weight:800; font-size:1.45rem; color:var(--ink-dark); margin-bottom:0.5rem;">
+                {project.title}
+              </div>
+              <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--ink-dark); line-height:1.45;">
+                {project.summary}
+              </p>
+            </div>
+            <div class="mono-tag" style="color:var(--ink-dark); font-weight:700;">
+              Open Case Study →
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 4. KINETIC 3D ENGINEERING CHRONICLE (Three.js Prism & Caustic Sculpture) -->
+  <section id="cosmic-trajectory" class="cosmic-section">
+    <div class="cosmic-sticky-stage">
+      <canvas id="cosmic-canvas" aria-hidden="true"></canvas>
+
+      <div class="cosmic-hud-top">
+        <div>
+          <span class="mono-tag" style="color:var(--accent-ember);">04 // Engineering Chronicle (2020 — 2026)</span>
+          <h2 class="display-lg js-decrypt-title" style="margin:0.35rem 0 0;">Developer Path</h2>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+          <span class="cosmic-telemetry-pill" id="cosmic-sector-readout">ERA // 2020</span>
+          <span class="cosmic-telemetry-pill" style="color:var(--accent-teal); border-color:rgba(20,184,166,0.4);">
+            3D KINETIC ARCHIVE
+          </span>
+        </div>
+      </div>
+
+      <div class="cosmic-hud-bottom">
+        <div class="cosmic-card-stack">
+          {JOURNEY_MILESTONES.map((m, idx) => (
+            <article
+              class={`cosmic-epoch-card js-cosmic-card ${idx === 0 ? 'is-active' : ''}`}
+              data-epoch-idx={idx}
+            >
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.55rem;">
+                <span class="mono-tag" style="color:var(--accent-ember); font-weight:700;">
+                  EPOCH 0{idx + 1} // {m.year}
+                </span>
+                <span class="mono-tag" style="color:var(--ink-muted); font-size:0.66rem;">{m.project}</span>
+              </div>
+              <h3 style="margin:0 0 0.45rem; font-family:var(--font-display); font-size:clamp(1.25rem, 2.2vw, 1.65rem); font-weight:800;">
+                {m.title}
+              </h3>
+              <p style="margin:0; color:var(--ink-muted); font-size:0.92rem; line-height:1.55;">
+                {m.detail}
+              </p>
+            </article>
+          ))}
+        </div>
+
+        <nav class="cosmic-waypoints" aria-label="Developer path epoch waypoints">
+          {JOURNEY_MILESTONES.map((m, idx) => (
+            <button
+              type="button"
+              class={`cosmic-waypoint-btn js-cosmic-waypoint ${idx === 0 ? 'is-active' : ''}`}
+              data-waypoint-idx={idx}
+              data-cursor="FOCUS"
+            >
+              0{idx + 1} · {m.year}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. GITHUB REPOSITORIES & 52-WEEK NIGHTFALL CONTRIBUTION HEATMAP -->
+  <section style="position:relative; overflow:hidden; padding:clamp(3rem, 6vw, 5.5rem) clamp(1.5rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-strong); background:var(--bg-obsidian);">
+    <div style="position:relative; z-index:2;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem; margin-bottom:1.75rem;">
+        <div>
+          <span class="mono-tag" style="color:var(--accent-ember);">GitHub Archive (@{PROFILE.handle})</span>
+          <h2 class="display-lg js-decrypt-title" style="margin:0.4rem 0 0;">Open Source Repositories</h2>
+        </div>
+        <a
+          href="/projects"
+          class="brutal-btn"
+          data-cursor="ARCHIVE"
+        >
+          View All {GITHUB_REPOS.length} Repos →
+        </a>
+      </div>
+
+      <!-- 52-Week Contribution Heatmap Panel -->
+      <div class="contrib-panel">
+        <div class="contrib-header">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem 1.25rem;">
+            <span class="mono-tag" style="color:var(--accent-ember); font-weight:700;">
+              52-Week Activity Matrix
+            </span>
+            <span class="mono-tag" style="color:var(--ink-muted); font-size:0.66rem;">
+              <span id="contrib-total-count">{totalContributions}</span> Contributions · {GITHUB_REPOS.length} Public Repos · ★ {totalStars} Stars
+            </span>
+          </div>
+          <span id="contrib-readout" class="mono-tag" style="color:var(--ink); font-size:0.66rem;">
+            HOVER CELL TO INSPECT DAY
+          </span>
+        </div>
+
+        <div class="contrib-scroll" data-lenis-prevent>
+          <div class="contrib-grid" id="github-contrib-grid" role="grid" aria-label="52-week GitHub contribution graph">
+            {contribDays.map((day, i) => (
+              <button
+                type="button"
+                class="contrib-cell"
+                data-level={day.level}
+                data-label={day.label}
+                data-idx={i}
+                data-repo={day.repo}
+                aria-label={day.label}
+                title={day.label}
+              ></button>
+            ))}
+          </div>
+        </div>
+
+        <div class="contrib-footer">
+          <span>LATEST PUSH: <strong style="color:var(--ink);">{featuredRepo?.name}</strong> ({formatCommitDate(featuredRepo?.pushed_at || '2026-11-14')})</span>
+          <div class="contrib-legend" aria-hidden="true">
+            <span style="margin-right:4px;">LESS</span>
+            <span class="contrib-cell" data-level="0"></span>
+            <span class="contrib-cell" data-level="1"></span>
+            <span class="contrib-cell" data-level="2"></span>
+            <span class="contrib-cell" data-level="3"></span>
+            <span class="contrib-cell" data-level="4"></span>
+            <span style="margin-left:4px;">MORE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="js-stagger-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap:1rem;">
+        {featuredRepo && (
+          <a
+            href={featuredRepo.html_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-cursor="GITHUB"
+            class="js-stagger-card repo-card repo-card--featured"
+            style="border:1px solid var(--accent-ember); background:rgba(14,12,13,0.92); padding:1.75rem; display:flex; flex-direction:column; justify-content:space-between; min-height:240px;"
+          >
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+              <span style="display:inline-flex; align-items:center; gap:0.45rem;" class="mono-tag">
+                <span style={`width:8px; height:8px; border-radius:50%; background:${LANG_COLORS[featuredRepo.language || 'Other'] || '#9CA3AF'};`}></span>
+                {featuredRepo.language || 'System'} · Featured
+              </span>
+              <span class="mono-tag" style="color:var(--ink-muted);">
+                Last commit {formatCommitDate(featuredRepo.pushed_at)}
+              </span>
+            </div>
+
+            <div style="margin:1.25rem 0;">
+              <h3 style="margin:0 0 0.5rem; font-family:var(--font-display); font-size:clamp(1.35rem, 2.2vw, 1.9rem); font-weight:800;">
+                {featuredRepo.name}
+              </h3>
+              <p style="margin:0; color:var(--ink-muted); font-size:0.98rem; line-height:1.5; max-width:640px;">
+                {featuredRepo.description || 'Core payment gateway & webhook ledger system.'}
+              </p>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-grid); padding-top:0.85rem;">
+              <span class="mono-tag" style="color:var(--accent-ember);">★ {featuredRepo.stargazers_count} stars</span>
+              <span class="mono-tag">Inspect Repository ↗</span>
+            </div>
+          </a>
+        )}
+
+        {secondaryRepos.map((repo) => {
+          const lang = repo.language || 'Other';
+          const color = LANG_COLORS[lang] || LANG_COLORS.Other;
+          return (
+            <a
+              href={repo.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="GITHUB"
+              class="js-stagger-card repo-card"
+              style="border:1px solid var(--border-grid); background:rgba(14,12,13,0.9); padding:1.35rem; display:flex; flex-direction:column; justify-content:space-between; min-height:200px;"
+            >
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <span style="display:inline-flex; align-items:center; gap:0.4rem;" class="mono-tag">
+                  <span style={`width:8px; height:8px; border-radius:50%; background:${color};`}></span>
+                  {lang}
+                </span>
+                <span class="mono-tag" style="color:var(--ink-muted); font-size:0.68rem;">
+                  {formatCommitDate(repo.pushed_at)}
+                </span>
+              </div>
+
+              <div style="margin:0.9rem 0;">
+                <h3 style="margin:0 0 0.4rem; font-family:var(--font-display); font-size:1.1rem; font-weight:800;">
+                  {repo.name}
+                </h3>
+                <p style="margin:0; font-size:0.85rem; color:var(--ink-muted); line-height:1.45;">
+                  {repo.description || `Open-source ${lang} repository by Hayakawa Kennji.`}
+                </p>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-grid); padding-top:0.7rem;">
+                <span class="mono-tag" style="font-size:0.68rem; color:var(--ink-muted);">★ {repo.stargazers_count}</span>
+                <span class="mono-tag" style="color:var(--accent-ember);">Open ↗</span>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. PINNED 3D SIDE-FLIPPER + CENTER-SCROLL PROJECT SHOWCASE -->
+  <section id="project-showcase-3d" class="showcase-3d-section">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1rem;">
+      <div>
+        <span class="mono-tag" style="color:var(--accent-ember);">System Blueprint // Interactive Case Feed</span>
+        <h2 class="display-lg js-decrypt-title" style="margin:0.4rem 0 0;">Nightfall Architectures</h2>
+      </div>
+      <a href="/projects" class="brutal-btn brutal-btn--ghost" data-cursor="ALL">
+        All {PROJECTS.length} Case Studies →
+      </a>
+    </div>
+
+    <div class="showcase-3d-grid">
+      <!-- Left Sticky 3D Flip Drum (Index & Year) -->
+      <div class="showcase-sticky-side" aria-hidden="true">
+        <div class="flip-drum js-flip-drum-left">
+          {PROJECTS.map((project, idx) => (
+            <div class={`flip-drum-item ${idx === 0 ? 'is-active' : ''}`} data-drum-idx={idx}>
+              <div class="flip-drum-big">{project.index}</div>
+              <div class="flip-drum-big" style="color:var(--accent-ember);">{project.year}</div>
+              <div class="flip-drum-sub">{project.repoName}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Center Scrolling Project Feed -->
+      <div class="showcase-center-feed">
+        {PROJECTS.map((project, idx) => (
+          <article
+            class={`showcase-project-item js-showcase-item ${idx === 0 ? 'is-active' : ''}`}
+            data-showcase-idx={idx}
+          >
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+              <span class="mono-tag" style="color:var(--accent-ember);">{project.index} // {project.year} · {project.role}</span>
+              <span class="mono-tag" style="color:var(--ink-muted);">{project.motif}</span>
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 0.45rem; font-family:var(--font-display); font-size:clamp(1.45rem, 2.5vw, 2.15rem); font-weight:800; line-height:1.1;">
+                {project.title}
+              </h3>
+              <p style="margin:0; color:var(--ink-muted); font-size:0.96rem; line-height:1.58;">
+                {project.summary}
+              </p>
+            </div>
+
+            <div class="showcase-pixel-bar" aria-hidden="true">
+              {Array.from({ length: 16 }).map(() => (
+                <div class="showcase-pixel-cell"></div>
+              ))}
+            </div>
+
+            <div style="border-top:1px solid var(--border-grid); padding-top:1rem; display:grid; gap:0.55rem;">
+              <div class="mono-tag" style="font-size:0.66rem; color:var(--ink-muted);">
+                ARCHITECTURE: <span style="color:var(--ink); text-transform:none; letter-spacing:0;">{project.architecture}</span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; margin-top:0.35rem;">
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                  {project.stack.map((tech) => (
+                    <span class="mono-tag" style="font-size:0.64rem; padding:0.22rem 0.5rem; border:1px solid var(--border-grid); color:var(--ink-muted);">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <a href={`/projects/${project.slug}`} class="brutal-btn" data-cursor="CASE">
+                  Inspect Build →
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- Right Sticky 3D Flip Drum (Motif & Role) -->
+      <div class="showcase-sticky-side showcase-sticky-side--right" aria-hidden="true">
+        <div class="flip-drum js-flip-drum-right">
+          {PROJECTS.map((project, idx) => (
+            <div class={`flip-drum-item ${idx === 0 ? 'is-active' : ''}`} data-drum-idx={idx}>
+              <div class="flip-drum-big" style="font-size:clamp(1.35rem, 2.2vw, 2.1rem);">{project.motif.split(' // ')[0]}</div>
+              <div class="flip-drum-big" style="font-size:clamp(1.35rem, 2.2vw, 2.1rem); color:var(--accent-ember);">{project.motif.split(' // ')[1] || 'SYS'}</div>
+              <div class="flip-drum-sub">{project.role}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

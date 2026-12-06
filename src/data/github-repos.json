@@ -1,0 +1,156 @@
+﻿[
+    {
+        "name":  "NightfallPaymentCenter",
+        "description":  "Plugin nạp thẻ thế hệ mới hỗ trợ card và bank được xây dựng dưới nền NightfallCore",
+        "language":  "Java",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/NightfallPaymentCenter",
+        "homepage":  null,
+        "pushed_at":  "2026-11-14T11:08:43Z",
+        "fork":  false
+    },
+    {
+        "name":  "PCHealthCheck",
+        "description":  null,
+        "language":  "PowerShell",
+        "stargazers_count":  1,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/PCHealthCheck",
+        "homepage":  null,
+        "pushed_at":  "2026-06-25T14:53:54Z",
+        "fork":  false
+    },
+    {
+        "name":  "NightfallAutoQuest",
+        "description":  "Automatic quest management with rich features and soft integration with economy plugins",
+        "language":  "Java",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/NightfallAutoQuest",
+        "homepage":  null,
+        "pushed_at":  "2026-03-24T15:08:23Z",
+        "fork":  false
+    },
+    {
+        "name":  "TranslateFileTools",
+        "description":  null,
+        "language":  "Python",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/TranslateFileTools",
+        "homepage":  null,
+        "pushed_at":  "2025-10-14T14:15:27Z",
+        "fork":  false
+    },
+    {
+        "name":  "YoutubeDownloader",
+        "description":  null,
+        "language":  "Python",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/YoutubeDownloader",
+        "homepage":  null,
+        "pushed_at":  "2025-06-22T15:50:59Z",
+        "fork":  false
+    },
+    {
+        "name":  "FuyukiProject",
+        "description":  null,
+        "language":  null,
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/FuyukiProject",
+        "homepage":  null,
+        "pushed_at":  "2025-06-08T10:48:20Z",
+        "fork":  false
+    },
+    {
+        "name":  "Kennji-pm.github.io",
+        "description":  null,
+        "language":  "CSS",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/Kennji-pm.github.io",
+        "homepage":  "https://kennji-pm-github-io.vercel.app",
+        "pushed_at":  "2025-01-12T09:32:14Z",
+        "fork":  false
+    },
+    {
+        "name":  "PlayerJoinAddress",
+        "description":  null,
+        "language":  "PHP",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/PlayerJoinAddress",
+        "homepage":  null,
+        "pushed_at":  "2024-07-16T23:50:31Z",
+        "fork":  false
+    },
+    {
+        "name":  "Embed-Creator",
+        "description":  null,
+        "language":  null,
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/Embed-Creator",
+        "homepage":  null,
+        "pushed_at":  "2024-04-26T00:54:00Z",
+        "fork":  true
+    },
+    {
+        "name":  "Password-Generator",
+        "description":  "Password Generator with Python",
+        "language":  "Python",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/Password-Generator",
+        "homepage":  null,
+        "pushed_at":  "2023-11-06T02:00:06Z",
+        "fork":  false
+    },
+    {
+        "name":  "PearlUI_Rainmeter",
+        "description":  "Rainmeter Skins Project",
+        "language":  "Lua",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/PearlUI_Rainmeter",
+        "homepage":  null,
+        "pushed_at":  "2023-09-15T02:47:05Z",
+        "fork":  false
+    },
+    {
+        "name":  "StarlightAbsolute-Bot",
+        "description":  "Starlight Absolute Discord Project",
+        "language":  "JavaScript",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/StarlightAbsolute-Bot",
+        "homepage":  null,
+        "pushed_at":  "2022-06-29T12:59:32Z",
+        "fork":  false
+    },
+    {
+        "name":  "HoiPhuc",
+        "description":  "/hoiphuc",
+        "language":  "PHP",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/HoiPhuc",
+        "homepage":  null,
+        "pushed_at":  "2021-10-02T08:00:48Z",
+        "fork":  false
+    },
+    {
+        "name":  "AutoSellGUI",
+        "description":  "Plugin code by QuocThien908. Support Pocketmine-MP!!",
+        "language":  "PHP",
+        "stargazers_count":  0,
+        "forks_count":  0,
+        "html_url":  "https://github.com/Kennji-pm/AutoSellGUI",
+        "homepage":  null,
+        "pushed_at":  "2021-08-17T00:55:06Z",
+        "fork":  false
+    }
+]

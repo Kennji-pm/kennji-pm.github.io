@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROFILE, SKILLS, GITHUB_REPOS } from '../data/profile';
+---
+
+<BaseLayout title="About & Skills // Hayakawa Kennji" namespace="about">
+  <!-- Nightfall Dossier Main Section -->
+  <section class="js-silk-zone" style="padding:clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem); border-bottom:1px solid var(--border-strong); display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:2.5rem; align-items:center;">
+    <div class="nightfall-chunk-layer" aria-hidden="true"></div>
+    <div class="nightfall-grain" aria-hidden="true"></div>
+    <div class="nightfall-horizon" aria-hidden="true"></div>
+
+    <div>
+      <span class="mono-tag" style="color:var(--accent-ember);">Personal Dossier // Minecraft &amp; JVM Lab</span>
+      <h1 class="display-xl js-decrypt-title" data-immediate="true" style="margin:0.4rem 0 1.2rem;">
+        Hayakawa <span class="hero-word-italic">Kennji</span>
+      </h1>
+      <p style="margin:0 0 1.5rem; color:var(--ink-muted); font-size:1.05rem; line-height:1.6;">
+        {PROFILE.bio}
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.5rem;">
+        <span class="mono-tag" style="padding:0.4rem 0.75rem; border:1px solid var(--accent-ember); color:var(--accent-ember); font-weight:700;">
+          {PROFILE.company}
+        </span>
+        <span class="mono-tag" style="padding:0.4rem 0.75rem; border:1px solid var(--border-strong); color:var(--ink);">
+          {PROFILE.location} · GMT+7
+        </span>
+        <span class="mono-tag" style="padding:0.4rem 0.75rem; border:1px solid var(--border-grid); color:var(--ink-muted);">
+          {GITHUB_REPOS.length} Public Repos
+        </span>
+      </div>
+      <div class="lantern-coord-hud">
+        <span class="js-lantern-coords">CHUNK [0, 0] · BLOCK (0, 0) · LIGHT 15</span>
+        <span style="opacity:0.4;">|</span>
+        <span class="js-tps-readout is-live-tps">20.0 TPS · 1.2 MSPT</span>
+      </div>
+    </div>
+
+    <div
+      id="about-dossier-card"
+      data-silk-card
+      data-cursor="DOSSIER"
+      class="clip-reveal dossier-card"
+    >
+      <div class="clip-media" style="display:flex; flex-direction:column; gap:1.25rem;">
+        <div style="display:flex; align-items:center; gap:1.25rem;">
+          <img
+            src={PROFILE.avatarUrl}
+            alt={PROFILE.name}
+            width="88"
+            height="88"
+            style="border:1px solid var(--accent-ember); object-fit:cover;"
+          />
+          <div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:1.45rem;">@{PROFILE.handle}</div>
+            <div class="status-line" style="margin-top:0.35rem;">
+              <span class="status-dot"></span>
+              <span>{PROFILE.status}</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); border-top:1px solid var(--border-grid); padding-top:1rem; gap:0.75rem;">
+          <div>
+            <div class="mono-tag" style="color:var(--ink-muted); font-size:0.65rem;">Repos</div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:1.45rem;">{GITHUB_REPOS.length}</div>
+          </div>
+          <div>
+            <div class="mono-tag" style="color:var(--ink-muted); font-size:0.65rem;">Focus</div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:1.45rem;">JVM / MC</div>
+          </div>
+          <div>
+            <div class="mono-tag" style="color:var(--ink-muted); font-size:0.65rem;">Since</div>
+            <div style="font-family:var(--font-display); font-weight:800; font-size:1.45rem;">2020</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capabilities with Tick-Stepped Progress Fill -->
+  <section style="padding:clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);">
+    <span class="mono-tag" style="color:var(--accent-ember);">Technical Matrix</span>
+    <h2 class="display-lg js-decrypt-title" style="margin:0.4rem 0 2rem;">Skills &amp; Tooling</h2>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem;">
+      {SKILLS.map((skill, idx) => (
+        <div style="border:1px solid var(--border-grid); padding:1.35rem; background:var(--bg-surface); display:flex; flex-direction:column; justify-content:space-between; gap:0.9rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono-tag" style={`color:${skill.color};`}>0{idx + 1} // {skill.category}</span>
+            <span class="mono-tag" style="font-weight:700;">{skill.level}%</span>
+          </div>
+          <div>
+            <h3 style="margin:0 0 0.35rem; font-family:var(--font-display); font-size:1.2rem; font-weight:800;">
+              {skill.name}
+            </h3>
+            <p style="margin:0; font-size:0.86rem; color:var(--ink-muted);">{skill.note}</p>
+          </div>
+          <div style="height:6px; background:rgba(248,244,239,0.08); overflow:hidden;">
+            <div
+              class="js-capability-bar"
+              data-level={skill.level}
+              data-ease={skill.ease}
+              style={`width:100%; height:100%; background:${skill.color}; transform-origin:left center; transform:scaleX(0);`}
+            ></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
